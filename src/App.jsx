@@ -27,6 +27,10 @@ import Contact from './pages/Contact'
 import FAQ from './pages/FAQ'
 import ShippingPolicy from './pages/ShippingPolicy'
 import GoogleCallback from './pages/GoogleCallback'
+import Orders from './pages/Orders'
+import OrderTracking from './pages/OrderTracking'
+import WhatsAppButton from './components/WhatsAppButton'
+import Tasks from './pages/Tasks'
 
 function App() {
   return (
@@ -46,6 +50,9 @@ function App() {
             <Route path="/faq" element={<FAQ />} />
             <Route path="/shipping" element={<ShippingPolicy />} />
             <Route path="/google-callback" element={<GoogleCallback />} />
+            <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+            <Route path="/track/:id" element={<ProtectedRoute><OrderTracking /></ProtectedRoute>} />
+            <Route path="/tasks" element={<ProtectedRoute><Tasks /></ProtectedRoute>} />
 
             {/* ---- Protected Routes (must be logged in) ---- */}
             <Route
@@ -76,6 +83,7 @@ function App() {
             />
 
           </Routes>
+          <WhatsAppButton />
         </BrowserRouter>
       </CartProvider>
     </AuthProvider>

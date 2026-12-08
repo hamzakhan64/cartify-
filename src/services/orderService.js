@@ -11,6 +11,16 @@ export async function placeOrder(orderData) {
     return response.data
 }
 
+export async function getUserOrders() {
+    const response = await api.get('/api/orders')
+    return response.data
+}
+
+export async function getOrder(id) {
+    const response = await api.get(`/api/orders/${id}`)
+    return response.data
+}
+
 // Admin: Get all orders
 export async function getAdminOrders() {
     const response = await api.get('/api/orders/admin/all')

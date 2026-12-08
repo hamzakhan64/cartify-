@@ -4,7 +4,8 @@
 // Provides: user, token, login(), logout()
 // =============================================
 
-import { createContext, useContext, useState, useEffect } from 'react'
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState } from 'react'
 
 // 1. Create the context
 const AuthContext = createContext(null)
@@ -12,19 +13,12 @@ const AuthContext = createContext(null)
 // 2. Provider component — wraps the whole app in App.jsx
 export function AuthProvider({ children }) {
     // user holds the logged-in user object (name, email, role, etc.)
-    const [user, setUser] = useState(null)
-    // token holds the JWT string for API requests
-    const [token, setToken] = useState(null)
-
-    // On app load: check if user was previously logged in (persisted in localStorage)
-    useEffect(() => {
+    const [user, setUser] = useState(() => {
         const savedUser = localStorage.getItem('cartify_user')
-        const savedToken = localStorage.getItem('cartify_token')
-        if (savedUser && savedToken) {
-            setUser(JSON.parse(savedUser))
-            setToken(savedToken)
-        }
-    }, []) // empty array = runs only once on mount
+        return savedUser ? JSON.parse(savedUser) : null
+    })
+    // token holds the JWT string for API requests
+    const [token, setToken] = useState(() => localStorage.getItem('cartify_token'))
 
     // login() — called after successful API login/signup
     function login(userData, jwtToken) {

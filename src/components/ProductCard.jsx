@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-function ProductCard({ _id, title, description, price, image, originalPrice, discount, rating, reviews, category }) {
+function ProductCard({ _id, title, description, price, image, originalPrice, discount, rating, category }) {
     const { addToCart } = useCart()
     const { user } = useAuth()
     const navigate = useNavigate()
@@ -17,7 +17,7 @@ function ProductCard({ _id, title, description, price, image, originalPrice, dis
 
     const discountPercent = discount || (originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0)
     const displayOriginalPrice = originalPrice || (discountPercent > 0 ? Math.round(price / (1 - discountPercent / 100)) : Math.round(price * 1.5))
-    const displayRating = rating || (4.5 + Math.random() * 0.5).toFixed(1)
+    const displayRating = rating || '4.8'
 
     function handleAddToCart() {
         if (!user) { navigate('/signin'); return }

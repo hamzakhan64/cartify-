@@ -5,6 +5,7 @@
 //           removeFromCart(), updateQty(), clearCart()
 // =============================================
 
+/* eslint-disable react-refresh/only-export-components, react-hooks/set-state-in-effect */
 import { createContext, useContext, useState, useEffect } from 'react'
 import { useAuth } from './AuthContext'
 import * as cartService from '../services/cartService'
@@ -14,19 +15,10 @@ const CartContext = createContext(null)
 
 // 2. Provider component
 export function CartProvider({ children }) {
-    const { user, token } = useAuth()
+    const { token } = useAuth()
     // cartItems is an array of objects like:
     // { _id, title, price, image, quantity }
     const [cartItems, setCartItems] = useState([])
-
-    // Load cart from backend if logged in, otherwise keep empty
-    useEffect(() => {
-        if (token) {
-            fetchCart()
-        } else {
-            setCartItems([])
-        }
-    }, [token])
 
     async function fetchCart() {
         try {
@@ -48,6 +40,15 @@ export function CartProvider({ children }) {
             console.error('Failed to fetch cart:', error)
         }
     }
+
+    // Load cart from backend if logged in, otherwise keep empty
+    useEffect(() => {
+        if (token) {
+            fetchCart()
+        } else {
+            setCartItems([])
+        }
+    }, [token])
 
     // addToCart() — adds product or increments qty
     async function addToCart(product) {

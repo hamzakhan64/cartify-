@@ -15,6 +15,7 @@ function Checkout() {
     const [formData, setFormData] = useState({ fullName: '', email: '', phone: '', address: '', city: '', zipCode: '' })
     const [loading, setLoading] = useState(false)
     const [success, setSuccess] = useState(false)
+    const [placedOrder, setPlacedOrder] = useState(null)
     const [error, setError] = useState('')
 
     const shipping = cartTotal >= 100 ? 0 : 9.99
@@ -28,10 +29,11 @@ function Checkout() {
         e.preventDefault()
         setLoading(true); setError('')
         try {
-            await placeOrder({
+            const order = await placeOrder({
                 orderItems: cartItems.map(i => ({ product: i._id, quantity: i.quantity, price: i.price })),
                 shippingAddress: formData, paymentMethod: 'Cash On Delivery', totalPrice: Number(grandTotal)
             })
+            setPlacedOrder(order)
             clearCart(); setSuccess(true)
         } catch (err) { setError(err.response?.data?.message || 'Failed to place order.') }
         finally { setLoading(false) }
@@ -48,6 +50,14 @@ function Checkout() {
                         </div>
                         <h1 className="text-xl sm:text-2xl font-black text-gray-900 mb-2">Order Confirmed!</h1>
                         <p className="text-gray-500 text-sm mb-6">Your order is being prepared.</p>
+                        {placedOrder && (
+                            <button
+                                className="mb-3 w-full bg-green-600 text-white px-8 py-3 rounded-full font-bold text-sm hover:bg-green-700 transition-all"
+                                onClick={() => navigate(`/track/${placedOrder._id}`)}
+                            >
+                                Track Your Order
+                            </button>
+                        )}
                         <button className="bg-black text-white px-8 py-3 rounded-full font-bold text-sm hover:bg-gray-800 transition-all" onClick={() => navigate('/products')}>
                             Continue Shopping
                         </button>
@@ -87,6 +97,23 @@ function Checkout() {
                                     </div>
                                 ))}
                             </div>
+                            {(formData.address || formData.city) && (
+                                <div className="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                                    <div className="flex items-center justify-between px-4 py-3">
+                                        <div>
+                                            <p className="text-xs font-bold text-gray-900">Delivery location</p>
+                                            <p className="mt-0.5 text-[0.65rem] text-gray-500">{[formData.address, formData.city, formData.zipCode].filter(Boolean).join(', ')}</p>
+                                        </div>
+                                        <span className="text-[0.65rem] font-bold text-green-600">Map preview</span>
+                                    </div>
+                                    <iframe
+                                        title="Checkout delivery location"
+                                        className="h-52 w-full border-0"
+                                        loading="lazy"
+                                        src={`https://www.google.com/maps?q=${encodeURIComponent([formData.address, formData.city, formData.zipCode].filter(Boolean).join(', '))}&output=embed`}
+                                    />
+                                </div>
+                            )}
                             <h2 className="text-base sm:text-lg font-bold text-gray-900 mt-6 sm:mt-8 mb-4">Payment</h2>
                             <div className="bg-white p-4 rounded-xl border-2 border-gray-900">
                                 <div className="flex items-center gap-3">

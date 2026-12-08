@@ -8,7 +8,6 @@ function Admin() {
     const [products, setProducts] = useState([])
     const [orders, setOrders] = useState([])
     const [stats, setStats] = useState({ totalProducts: 0, totalOrders: 0, totalUsers: 0, revenue: 0 })
-    const [loading, setLoading] = useState(true)
     const [formData, setFormData] = useState({ title: '', description: '', price: '', category: '' })
     const [imageFile, setImageFile] = useState(null)
     const [imagePreview, setImagePreview] = useState('')
@@ -23,7 +22,6 @@ function Admin() {
     useEffect(() => { fetchAllData() }, [])
 
     async function fetchAllData() {
-        setLoading(true)
         try {
             const [prodData, orderData, statsData] = await Promise.all([
                 getProducts(), getAdminOrders(), getAdminStats()
@@ -32,7 +30,6 @@ function Admin() {
             setOrders(orderData)
             setStats(statsData)
         } catch { setError('Failed to fetch data.') }
-        finally { setLoading(false) }
     }
 
     function handleChange(e) { setFormData({ ...formData, [e.target.name]: e.target.value }) }
@@ -373,7 +370,7 @@ function Admin() {
                             <div className="px-6 py-4 border-b border-gray-50 flex justify-between items-center flex-wrap gap-3">
                                 <h3 className="text-sm font-bold text-gray-900">Order Management</h3>
                                 <div className="flex bg-gray-50 p-0.5 rounded-lg">
-                                    {['all', 'pending', 'confirmed', 'delivered', 'cancelled'].map(f => (
+                                    {['all', 'pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'].map(f => (
                                         <button key={f} onClick={() => setOrderFilter(f)}
                                             className={`px-3 py-1.5 rounded-md text-[0.65rem] font-bold uppercase cursor-pointer border-none transition-all ${orderFilter === f ? 'bg-white text-gray-900 shadow-sm' : 'bg-transparent text-gray-400 hover:text-gray-600'}`}>
                                             {f} {f !== 'all' && `(${orders.filter(o => o.status === f).length})`}
@@ -414,6 +411,9 @@ function Admin() {
                                                         className="bg-gray-50 border border-gray-100 text-[0.65rem] font-semibold py-1.5 px-2.5 rounded-lg cursor-pointer outline-none">
                                                         <option value="pending">Pending</option>
                                                         <option value="confirmed">Confirmed</option>
+                                                        <option value="processing">Processing</option>
+                                                        <option value="shipped">Shipped</option>
+                                                        <option value="out_for_delivery">Out for Delivery</option>
                                                         <option value="delivered">Delivered</option>
                                                         <option value="cancelled">Cancelled</option>
                                                     </select>
